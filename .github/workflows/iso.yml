@@ -1,0 +1,22 @@
+name: ISO
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    container:
+      image: debian:bookworm
+      options: --privileged
+    strategy:
+      fail-fast: false
+      matrix:
+        bits: [64, 32]
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash build-miniso.sh ${{ matrix.bits }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: miniso-${{ matrix.bits }}
+          path: /root/miniso-*.iso
+          compression-level: 0
